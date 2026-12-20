@@ -39,6 +39,8 @@ class OrderServiceTest {
         Order order = orderService.checkout("CUST-2", 2, 10.0);
 
         assertEquals("FAILED", order.getStatus());
+
+        verify(gateway).charge("CUST-2", 20.0);
     }
 
     @Test
@@ -103,6 +105,26 @@ class OrderServiceTest {
     void checkout_shouldThrowException_whenQuantityIsZero() {
         assertThrows(IllegalArgumentException.class, () -> {
             orderService.checkout("CUST-7", 0, 10.0);
+        });
+
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
+    void checkout_shouldNotApplyDiscount_whenSubtotalIsExactly100() {
+        when(gateway.charge("CUST-8", 100.0)).thenReturn(true);
+
+        Order order = orderService.checkout("CUST-8", 10, 10.0);
+
+        assertEquals(100.0, order.getTotal());
+
+        verify(gateway).charge("CUST-8", 100.0);
+    }
+
+    @Test
+    void checkout_shouldThrowException_whenUnitPriceIsNegative() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            orderService.checkout("CUST-9", 2, -10.0);
         });
 
         verifyNoInteractions(gateway);

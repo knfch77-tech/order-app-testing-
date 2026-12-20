@@ -51,7 +51,7 @@ public class OrderService {
     }
 
     private double applyDiscount(double subtotal) {
-        if (subtotal >= 100) {
+        if (subtotal > 100) {
             return subtotal * 0.90;
         }
         return subtotal;
